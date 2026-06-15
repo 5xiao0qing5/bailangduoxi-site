@@ -1,0 +1,14 @@
+html {
+  overflow-x: hidden;
+  scroll-behavior: smooth;
+}
+
+body {
+  overflow-x: hidden;
+}
+
+:focus-visible {
+  outline: 3px solid rgba(255, 217, 120, 0.95);
+  outline-offset: 3px;
+}
+

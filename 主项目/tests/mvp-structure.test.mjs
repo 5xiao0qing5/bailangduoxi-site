@@ -13,8 +13,16 @@ function readRequired(relativePath) {
 }
 
 const html = readRequired('index.html');
-const css = readRequired('styles/global.css');
+const cssEntry = readRequired('styles/global.css');
 const js = readRequired('scripts/main.js');
+
+function readCssGraph(entryCss) {
+  const imports = [...entryCss.matchAll(/@import\s+url\(['"]\.\/([^'"]+)['"]\);/g)].map((match) => match[1]);
+  const importedCss = imports.map((fileName) => readRequired(`styles/${fileName}`));
+  return [entryCss, ...importedCss].join('\n');
+}
+
+const css = readCssGraph(cssEntry);
 
 for (const text of [
   '百浪多息の小站',
@@ -72,4 +80,3 @@ for (const behavior of [
 }
 
 console.log('MVP static structure checks passed.');
-
