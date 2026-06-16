@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="百浪多息の小站，一个海岛、小鸟、日记与灵感停靠的静态个人主页 MVP。"
+    />
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-TVFENENDY8"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+
+      gtag('config', 'G-TVFENENDY8');
+    </script>
+    <title>百浪多息の小站</title>
+    <link rel="stylesheet" href="styles/global.css" />
+  </head>
+  <body>
+    <div class="island-scene" aria-label="海岛个人主页场景">
+      <div class="sky-layer" aria-hidden="true">
+        <span class="sun"></span>
+        <span class="cloud cloud-large cloud-left"></span>
+        <span class="cloud cloud-small cloud-mid"></span>
+        <span class="cloud cloud-large cloud-right"></span>
+        <span class="flying-gull gull-one"></span>
+        <span class="flying-gull gull-two"></span>
+      </div>
+
+      <header class="site-header">
+        <div class="wood-sign title-sign">
+          <span class="perched-gull" aria-hidden="true"></span>
+          <h1>百浪多息の小站</h1>
+          <div class="flag-line" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span>
+          </div>
+        </div>
+      </header>
+
+      <aside class="island island-left" aria-hidden="true">
+        <div class="lighthouse">
+          <span class="lamp"></span>
+        </div>
+        <div class="pine pine-a"></div>
+        <div class="pine pine-b"></div>
+        <div class="tent"></div>
+        <div class="dock">
+          <span class="dock-gull"></span>
+        </div>
+      </aside>
+
+      <aside class="island island-right" aria-hidden="true">
+        <div class="cabin">
+          <span class="roof"></span>
+          <span class="window"></span>
+        </div>
+        <div class="pine pine-c"></div>
+        <div class="pine pine-d"></div>
+        <div class="bench-bird"></div>
+        <div class="wind-sock"></div>
+      </aside>
+
+      <nav class="side-nav" aria-label="主导航">
+        <button class="nav-link is-active" type="button" data-panel="home">首页</button>
+        <button class="nav-link" type="button" data-panel="about">关于我</button>
+        <button class="nav-link" type="button" data-panel="diary">日记本</button>
+        <button class="nav-link" type="button" data-panel="gallery">相册</button>
+        <button class="nav-link" type="button" data-panel="message">留言板</button>
+      </nav>
+
+      <main class="content-panel paper-panel" id="main-content">
+        <section class="welcome-column" aria-labelledby="about-title">
+          <h2 id="about-title">
+            <span class="leaf-mark" aria-hidden="true"></span>
+            关于我
+          </h2>
+          <p>欢迎来到我的小岛！这里记录生活、想法和一些喜欢的东西。</p>
+          <p>希望你能在这里找到片刻的宁静与快乐。</p>
+          <div class="stamp-card" aria-label="小鸟站在纸张旁边">
+            <span class="anchor-stamp">锚</span>
+            <span class="paper-bird"></span>
+          </div>
+        </section>
+
+        <section class="postcard-column" aria-labelledby="construction-title">
+          <div class="tape tape-left" aria-hidden="true"></div>
+          <div class="tape tape-right" aria-hidden="true"></div>
+          <div class="postcard-illustration" role="img" aria-label="小鸟背着包望向海岛">
+            <span class="mini-cliff"></span>
+            <span class="mini-sea"></span>
+            <span class="mini-lighthouse"></span>
+            <span class="traveler-bird"></span>
+          </div>
+          <article class="notice-strip" aria-live="polite">
+            <h2 id="construction-title">施工中……</h2>
+            <p id="panel-copy">小鸟们正在搬运木牌、修补码头、整理日记本。很快就能开放啦。</p>
+          </article>
+        </section>
+
+        <section class="diary-column" aria-labelledby="diary-title">
+          <h2 id="diary-title">
+            <span class="leaf-mark" aria-hidden="true"></span>
+            最近的日记
+          </h2>
+          <ol class="diary-list">
+            <li>
+              <span>海边散步</span>
+              <time datetime="2026-06-15">06/15</time>
+            </li>
+            <li>
+              <span>在小岛钓鱼</span>
+              <time datetime="2026-06-14">06/14</time>
+            </li>
+            <li>
+              <span>看到漂亮的日落</span>
+              <time datetime="2026-06-13">06/13</time>
+            </li>
+            <li>
+              <span>拜访了好友的小岛</span>
+              <time datetime="2026-06-12">06/12</time>
+            </li>
+          </ol>
+          <a class="wood-button" href="#main-content">查看全部</a>
+        </section>
+
+        <blockquote class="quote-strip">
+          山不在高，有鸟则名；水不在深，有浪则灵。
+        </blockquote>
+      </main>
+
+      <footer class="footer-dock">
+        <a href="#main-content" aria-label="小鸟动态">鸟</a>
+        <a href="#main-content" aria-label="邮件联系">信</a>
+        <a href="#main-content" aria-label="照片相册">相</a>
+        <a href="#main-content" aria-label="音乐收藏">音</a>
+        <p>© <span id="current-year">2026</span> 百浪多息の小站 | 用心感受这个世界</p>
+      </footer>
+
+      <div class="sea-layer" aria-hidden="true">
+        <span class="wave wave-one"></span>
+        <span class="wave wave-two"></span>
+        <span class="rowboat"></span>
+        <span class="lantern"></span>
+      </div>
+    </div>
+
+    <script src="scripts/main.js"></script>
+  </body>
+</html>

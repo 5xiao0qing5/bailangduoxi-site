@@ -1,0 +1,14 @@
+.content-panel,
+.title-sign,
+.nav-link,
+.footer-dock a {
+  will-change: transform;
+}
+
+.welcome-column,
+.diary-column,
+.notice-strip,
+.quote-strip {
+  text-wrap: pretty;
+}
+
