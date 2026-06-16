@@ -79,4 +79,12 @@ for (const behavior of [
   assert.match(js, new RegExp(behavior), `main.js should include ${behavior}`);
 }
 
+for (const analyticsToken of [
+  'https://www.googletagmanager.com/gtag/js?id=G-TVFENENDY8',
+  'window.dataLayer = window.dataLayer || []',
+  "gtag('config', 'G-TVFENENDY8')",
+]) {
+  assert.match(html, new RegExp(analyticsToken.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')), `index.html should include ${analyticsToken}`);
+}
+
 console.log('MVP static structure checks passed.');
