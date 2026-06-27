@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="百浪多息の小站">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#a9dcd4" />
+      <stop offset="0.55" stop-color="#bce5d5" />
+      <stop offset="0.56" stop-color="#56aeb1" />
+      <stop offset="1" stop-color="#2b818d" />
+    </linearGradient>
+    <clipPath id="round"><rect width="64" height="64" rx="14" /></clipPath>
+  </defs>
+
+  <g clip-path="url(#round)">
+    <rect width="64" height="64" fill="url(#sky)" />
+
+    <!-- 太阳 -->
+    <circle cx="15" cy="15" r="6" fill="#f6c400" />
+
+    <!-- 海鸥 -->
+    <path d="M40 14 q3 -3.2 6 0 q3 -3.2 6 0" fill="none" stroke="#46606a"
+          stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+
+    <!-- 海岛 -->
+    <path d="M23 38 C29 23 55 23 61 38 Z" fill="#6f9a54" />
+    <path d="M23 38 C33 32 51 32 61 38 Z" fill="#e0bd72" />
+
+    <!-- 灯塔 -->
+    <rect x="37.6" y="22" width="5" height="13" rx="1.4" fill="#fbf1d3" />
+    <rect x="37.6" y="25.2" width="5" height="2.3" fill="#d87258" />
+    <rect x="37.6" y="29.2" width="5" height="2.3" fill="#d87258" />
+    <rect x="36.8" y="20.4" width="6.6" height="2.4" rx="1" fill="#5e817d" />
+    <circle cx="40.1" cy="19" r="1.7" fill="#ffd978" />
+
+    <!-- 浪 -->
+    <path d="M6 48 q5 -3 10 0 t10 0 t10 0 t10 0 t10 0" fill="none"
+          stroke="#ffffff" stroke-opacity="0.5" stroke-width="2" stroke-linecap="round" />
+  </g>
+</svg>
