@@ -87,4 +87,6 @@ for (const analyticsToken of [
   assert.match(html, new RegExp(analyticsToken.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')), `index.html should include ${analyticsToken}`);
 }
 
+assert.doesNotMatch(html, /assets\/og-cover\.png/, 'index.html should not reference a missing og-cover image');
+
 console.log('MVP static structure checks passed.');
