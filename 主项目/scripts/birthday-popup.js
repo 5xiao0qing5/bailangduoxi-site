@@ -2,6 +2,7 @@ const BIRTHDAY_MONTH = 6;
 const BIRTHDAY_DAY = 15;
 const BIRTH_YEAR = 2004;
 const DISMISSAL_STORAGE_KEY = 'birthday-popup-dismissed-date';
+const initializedPopups = new WeakSet();
 
 export function isBirthdayDate(date) {
   return date.getMonth() === BIRTHDAY_MONTH && date.getDate() === BIRTHDAY_DAY;
@@ -25,5 +26,106 @@ export function wasDismissedToday(storage, date) {
     return storage.getItem(DISMISSAL_STORAGE_KEY) === getDismissalKey(date);
   } catch {
     return false;
+  }
+}
+
+export function dismissForToday(storage, date) {
+  try {
+    storage.setItem(DISMISSAL_STORAGE_KEY, getDismissalKey(date));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function activateBirthdayAssets(documentRef) {
+  const source = documentRef.querySelector('#birthday-popup source[data-srcset]');
+  const image = documentRef.querySelector('#birthday-popup img[data-src]');
+  let activated = false;
+
+  if (source) {
+    source.setAttribute('srcset', source.getAttribute('data-srcset'));
+    source.removeAttribute('data-srcset');
+    activated = true;
+  }
+
+  if (image) {
+    image.setAttribute('src', image.getAttribute('data-src'));
+    image.removeAttribute('data-src');
+    activated = true;
+  }
+
+  return activated;
+}
+
+function getBrowserStorage() {
+  try {
+    return typeof window === 'undefined' ? null : window.localStorage;
+  } catch {
+    return null;
+  }
+}
+
+export function initializeBirthdayPopup({
+  now = new Date(),
+  storage = getBrowserStorage(),
+  documentRef = typeof document === 'undefined' ? null : document,
+} = {}) {
+  if (!documentRef || !isBirthdayDate(now) || wasDismissedToday(storage, now)) {
+    return false;
+  }
+
+  const popup = documentRef.getElementById('birthday-popup');
+  const age = documentRef.getElementById('birthday-age');
+  const dismissButton = documentRef.getElementById('birthday-dismiss-today');
+  const closeButton = documentRef.getElementById('birthday-close');
+
+  if (!popup || !age || !dismissButton || !closeButton || initializedPopups.has(popup)) {
+    return false;
+  }
+
+  initializedPopups.add(popup);
+  const previousFocus = documentRef.activeElement;
+  const previousOverflow = documentRef.body.style.overflow;
+
+  const closePopup = () => {
+    popup.hidden = true;
+    documentRef.body.style.overflow = previousOverflow;
+    documentRef.removeEventListener('keydown', handleKeydown);
+
+    if (typeof previousFocus?.focus === 'function') {
+      previousFocus.focus();
+    }
+  };
+
+  const handleKeydown = (event) => {
+    if (event.key === 'Escape') {
+      closePopup();
+    }
+  };
+
+  closeButton.addEventListener('click', closePopup);
+  dismissButton.addEventListener('click', () => {
+    dismissForToday(storage, now);
+    closePopup();
+  });
+  documentRef.addEventListener('keydown', handleKeydown);
+
+  activateBirthdayAssets(documentRef);
+  age.textContent = `你已经 ${getBirthdayAge(now)} 岁啦！`;
+  popup.hidden = false;
+  documentRef.body.style.overflow = 'hidden';
+  closeButton.focus();
+
+  return true;
+}
+
+if (typeof document !== 'undefined') {
+  const initialize = () => initializeBirthdayPopup();
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initialize, { once: true });
+  } else {
+    initialize();
   }
 }

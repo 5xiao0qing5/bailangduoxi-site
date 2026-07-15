@@ -55,6 +55,12 @@ for (const token of [
 
 assertRule(combinedCss, '.birthday-popup', /position:\s*fixed/, 'birthday popup should be fixed');
 assertRule(combinedCss, '.birthday-popup', /overflow-y:\s*auto/, 'birthday popup should scroll vertically');
+assertRule(
+  combinedCss,
+  '.birthday-popup',
+  /padding:\s*max\([^;]*env\(safe-area-inset-top\)[^;]*env\(safe-area-inset-right\)[^;]*env\(safe-area-inset-bottom\)[^;]*env\(safe-area-inset-left\)[^;]*;/s,
+  'birthday popup padding should apply all four safe-area insets on the popup itself',
+);
 assertRule(combinedCss, '.birthday-popup[hidden]', /display:\s*none/, 'hidden birthday popup should use display: none');
 assertRule(combinedCss, '.birthday-popup .birthday-ticket', /max-width:\s*34rem/, 'birthday ticket should cap its width');
 assertRule(combinedCss, '.birthday-popup .birthday-ticket', /max-height:\s*calc\(100svh/, 'birthday ticket should cap its viewport height');
