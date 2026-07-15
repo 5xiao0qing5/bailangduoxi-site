@@ -11,6 +11,7 @@ export function getBirthdayAge(date) {
   return date.getFullYear() - BIRTH_YEAR;
 }
 
+// Returns a local calendar date key, not the localStorage item key.
 export function getDismissalKey(date) {
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, '0');
