@@ -32,7 +32,7 @@
   display: none;
 }
 
-.birthday-ticket {
+.birthday-popup .birthday-ticket {
   position: relative;
   display: flex;
   flex-direction: column;
@@ -75,26 +75,26 @@
   text-align: center;
 }
 
-.birthday-poster {
+.birthday-popup .birthday-poster {
   display: block;
   min-height: 0;
 }
 
-.birthday-poster img {
+.birthday-popup .birthday-poster img {
   display: block;
   width: 100%;
   height: auto;
   object-fit: contain;
 }
 
-.birthday-actions {
+.birthday-popup .birthday-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;
   margin-top: 1rem;
 }
 
-.birthday-actions button {
+.birthday-popup .birthday-actions button {
   flex: 1 1 11rem;
   min-height: 44px;
   padding: 0.65rem 1rem;
@@ -108,11 +108,11 @@
   box-shadow: 0 0.16rem 0 #6f432d;
 }
 
-.birthday-actions button:hover {
+.birthday-popup .birthday-actions button:hover {
   background: #ad633e;
 }
 
-.birthday-actions button:active {
+.birthday-popup .birthday-actions button:active {
   box-shadow: none;
   transform: translateY(0.12rem);
 }

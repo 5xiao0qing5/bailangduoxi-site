@@ -56,11 +56,27 @@ for (const token of [
 assertRule(combinedCss, '.birthday-popup', /position:\s*fixed/, 'birthday popup should be fixed');
 assertRule(combinedCss, '.birthday-popup', /overflow-y:\s*auto/, 'birthday popup should scroll vertically');
 assertRule(combinedCss, '.birthday-popup[hidden]', /display:\s*none/, 'hidden birthday popup should use display: none');
-assertRule(combinedCss, '.birthday-ticket', /max-width:\s*34rem/, 'birthday ticket should cap its width');
-assertRule(combinedCss, '.birthday-ticket', /max-height:\s*calc\(100svh/, 'birthday ticket should cap its viewport height');
-assertRule(combinedCss, '.birthday-ticket', /overflow(?:-y)?:\s*auto/, 'birthday ticket should remain scrollable');
-assertRule(combinedCss, '.birthday-poster img', /object-fit:\s*contain/, 'birthday poster should not be cropped');
-assertRule(combinedCss, '.birthday-actions button', /min-height:\s*44px/, 'birthday actions should be touch sized');
+assertRule(combinedCss, '.birthday-popup .birthday-ticket', /max-width:\s*34rem/, 'birthday ticket should cap its width');
+assertRule(combinedCss, '.birthday-popup .birthday-ticket', /max-height:\s*calc\(100svh/, 'birthday ticket should cap its viewport height');
+assertRule(combinedCss, '.birthday-popup .birthday-ticket', /overflow(?:-y)?:\s*auto/, 'birthday ticket should remain scrollable');
+assertRule(combinedCss, '.birthday-popup .birthday-poster img', /object-fit:\s*contain/, 'birthday poster should not be cropped');
+assertRule(combinedCss, '.birthday-popup .birthday-actions button', /min-height:\s*44px/, 'birthday actions should be touch sized');
+
+for (const selector of [
+  '.birthday-ticket',
+  '.birthday-poster',
+  '.birthday-poster img',
+  '.birthday-actions',
+  '.birthday-actions button',
+  '.birthday-actions button:hover',
+  '.birthday-actions button:active',
+]) {
+  assert.equal(
+    getRuleBlocks(combinedCss, selector).length,
+    0,
+    `${selector} should not have an unscoped top-level rule`,
+  );
+}
 
 const mobileStart = combinedCss.indexOf('@media (max-width: 520px)');
 const reducedMotionStart = combinedCss.indexOf('@media (prefers-reduced-motion: reduce)');
@@ -68,21 +84,18 @@ assert.notEqual(mobileStart, -1, 'combined CSS should include the mobile breakpo
 const mobileCss = combinedCss.slice(mobileStart, reducedMotionStart);
 assertRule(
   mobileCss,
-  '.birthday-actions',
+  '.birthday-popup .birthday-actions',
   /flex-direction:\s*column|flex-wrap:\s*wrap/,
   'birthday actions should stack or wrap at the mobile breakpoint',
 );
 
 const reducedMotionCss = combinedCss.slice(combinedCss.indexOf('@media (prefers-reduced-motion: reduce)'));
-assert.match(
+assertRule(reducedMotionCss, '.birthday-popup', /animation:\s*none/, 'reduced motion should disable the popup animation');
+assertRule(
   reducedMotionCss,
-  /\.birthday-popup\s*\{[^}]*animation:\s*none/s,
-  'reduced-motion styles should disable the birthday popup animation',
-);
-assert.match(
-  reducedMotionCss,
-  /\.birthday-ticket\s*\{[^}]*animation:\s*none/s,
-  'reduced-motion styles should disable the birthday ticket animation',
+  '.birthday-popup .birthday-ticket',
+  /animation:\s*none/,
+  'reduced motion should disable the scoped ticket animation',
 );
 
 for (const token of [
