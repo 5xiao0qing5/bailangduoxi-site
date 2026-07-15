@@ -100,7 +100,7 @@ assertRule(
 assertRule(
   combinedCss,
   '.birthday-popup #birthday-close:hover',
-  /background:\s*#ad633e/,
+  /background:\s*#88472f/,
   'close hover should retain the stronger brown treatment',
 );
 
