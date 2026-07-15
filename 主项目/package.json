@@ -6,7 +6,7 @@
   "description": "百浪多息の小站 —— 海岛主题静态个人主页 MVP",
   "scripts": {
     "dev": "node scripts/dev-server.mjs",
-    "test": "node tests/mvp-structure.test.mjs && node tests/layout-css.test.mjs"
+    "test": "node tests/mvp-structure.test.mjs && node tests/layout-css.test.mjs && node tests/birthday-popup.test.mjs"
   },
   "engines": {
     "node": ">=18"
