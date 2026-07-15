@@ -391,7 +391,7 @@
       max(0.65rem, env(safe-area-inset-left));
   }
 
-  .birthday-popup .birthday-ticket {
+  .birthday-ticket {
     max-height: calc(100svh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 1.3rem);
     padding: 0.8rem;
   }
@@ -408,13 +408,13 @@
     font-size: 0.92rem;
   }
 
-  .birthday-popup .birthday-popup__actions {
+  .birthday-actions {
     flex-direction: column;
     gap: 0.6rem;
     margin-top: 0.75rem;
   }
 
-  .birthday-popup button {
+  .birthday-actions button {
     flex-basis: auto;
     width: 100%;
   }
@@ -426,7 +426,7 @@
     animation: none;
   }
 
-  .birthday-popup .birthday-ticket {
+  .birthday-ticket {
     animation: none;
   }
 

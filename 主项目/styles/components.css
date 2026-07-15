@@ -23,7 +23,7 @@
     max(1rem, env(safe-area-inset-right))
     max(1rem, env(safe-area-inset-bottom))
     max(1rem, env(safe-area-inset-left));
-  overflow: auto;
+  overflow-y: auto;
   background: rgba(54, 36, 24, 0.68);
   animation: birthday-popup-fade 180ms ease-out both;
 }
@@ -32,11 +32,12 @@
   display: none;
 }
 
-.birthday-popup .birthday-ticket {
+.birthday-ticket {
   position: relative;
   display: flex;
   flex-direction: column;
-  width: min(34rem, 100%);
+  width: 100%;
+  max-width: 34rem;
   max-height: calc(100svh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 2rem);
   padding: 1.25rem;
   overflow-y: auto;
@@ -74,26 +75,26 @@
   text-align: center;
 }
 
-.birthday-popup picture {
+.birthday-poster {
   display: block;
   min-height: 0;
 }
 
-.birthday-popup picture img {
+.birthday-poster img {
   display: block;
   width: 100%;
   height: auto;
   object-fit: contain;
 }
 
-.birthday-popup .birthday-popup__actions {
+.birthday-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;
   margin-top: 1rem;
 }
 
-.birthday-popup button {
+.birthday-actions button {
   flex: 1 1 11rem;
   min-height: 44px;
   padding: 0.65rem 1rem;
@@ -107,11 +108,11 @@
   box-shadow: 0 0.16rem 0 #6f432d;
 }
 
-.birthday-popup button:hover {
+.birthday-actions button:hover {
   background: #ad633e;
 }
 
-.birthday-popup button:active {
+.birthday-actions button:active {
   box-shadow: none;
   transform: translateY(0.12rem);
 }

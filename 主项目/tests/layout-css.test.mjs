@@ -24,6 +24,18 @@ assert.deepEqual(
 
 const combinedCss = [globalCss, ...imports.map(readStyle)].join('\n');
 
+function getRuleBlocks(css, selector) {
+  return [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+    .filter((match) => match[1].split(',').map((item) => item.trim()).includes(selector))
+    .map((match) => match[2]);
+}
+
+function assertRule(css, selector, declaration, message) {
+  const blocks = getRuleBlocks(css, selector);
+  assert.ok(blocks.length > 0, `${selector} should have a CSS rule`);
+  assert.equal(blocks.some((block) => declaration.test(block)), true, message);
+}
+
 for (const token of [
   'min-height: 100svh',
   'clamp(21rem, 42svh, 25rem)',
@@ -33,25 +45,34 @@ for (const token of [
   'justify-content: center',
   'overflow-x: visible',
   '@media (max-height: 760px) and (min-width: 821px)',
-  '.birthday-popup',
-  '.birthday-ticket',
-  '.birthday-popup[hidden]',
-  'max-height: calc(100svh',
   'safe-area-inset-top',
   'safe-area-inset-right',
   'safe-area-inset-bottom',
   'safe-area-inset-left',
-  'min-height: 44px',
-  'object-fit: contain',
 ]) {
   assert.match(combinedCss, new RegExp(token.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')), `combined CSS should include ${token}`);
 }
 
-assert.match(
-  combinedCss,
-  /\.birthday-popup\[hidden\]\s*\{[^}]*display:\s*none/s,
-  'hidden birthday popup should explicitly use display: none',
+assertRule(combinedCss, '.birthday-popup', /position:\s*fixed/, 'birthday popup should be fixed');
+assertRule(combinedCss, '.birthday-popup', /overflow-y:\s*auto/, 'birthday popup should scroll vertically');
+assertRule(combinedCss, '.birthday-popup[hidden]', /display:\s*none/, 'hidden birthday popup should use display: none');
+assertRule(combinedCss, '.birthday-ticket', /max-width:\s*34rem/, 'birthday ticket should cap its width');
+assertRule(combinedCss, '.birthday-ticket', /max-height:\s*calc\(100svh/, 'birthday ticket should cap its viewport height');
+assertRule(combinedCss, '.birthday-ticket', /overflow(?:-y)?:\s*auto/, 'birthday ticket should remain scrollable');
+assertRule(combinedCss, '.birthday-poster img', /object-fit:\s*contain/, 'birthday poster should not be cropped');
+assertRule(combinedCss, '.birthday-actions button', /min-height:\s*44px/, 'birthday actions should be touch sized');
+
+const mobileStart = combinedCss.indexOf('@media (max-width: 520px)');
+const reducedMotionStart = combinedCss.indexOf('@media (prefers-reduced-motion: reduce)');
+assert.notEqual(mobileStart, -1, 'combined CSS should include the mobile breakpoint');
+const mobileCss = combinedCss.slice(mobileStart, reducedMotionStart);
+assertRule(
+  mobileCss,
+  '.birthday-actions',
+  /flex-direction:\s*column|flex-wrap:\s*wrap/,
+  'birthday actions should stack or wrap at the mobile breakpoint',
 );
+
 const reducedMotionCss = combinedCss.slice(combinedCss.indexOf('@media (prefers-reduced-motion: reduce)'));
 assert.match(
   reducedMotionCss,
@@ -60,7 +81,7 @@ assert.match(
 );
 assert.match(
   reducedMotionCss,
-  /\.birthday-popup\s+\.birthday-ticket\s*\{[^}]*animation:\s*none/s,
+  /\.birthday-ticket\s*\{[^}]*animation:\s*none/s,
   'reduced-motion styles should disable the birthday ticket animation',
 );
 

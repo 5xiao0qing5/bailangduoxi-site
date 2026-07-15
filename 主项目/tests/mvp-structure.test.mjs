@@ -106,11 +106,20 @@ assert.match(
   'birthday popup should include the exact title',
 );
 assert.match(popupHtml, /\bid="birthday-age"/, 'birthday popup should include an age output');
-assert.match(
-  popupHtml,
-  /<picture>\s*<source\b(?=[^>]*\bsrcset="assets\/birthday\/xue-qiyu-birthday-poster\.webp")(?=[^>]*\btype="image\/webp")[^>]*>\s*<img\b(?=[^>]*\bsrc="assets\/birthday\/xue-qiyu-birthday-poster\.png")(?=[^>]*\balt="薛祺昱生日纪念海报")(?=[^>]*\bwidth="972")(?=[^>]*\bheight="1619")[^>]*>\s*<\/picture>/,
-  'birthday poster should prefer WebP and provide the sized PNG fallback',
-);
+const posterMatch = popupHtml.match(/<picture\b[^>]*\bclass="birthday-poster"[^>]*>([\s\S]*?)<\/picture>/);
+assert.ok(posterMatch, 'birthday popup should include a .birthday-poster picture');
+
+const sourceTag = posterMatch[1].match(/<source\b[^>]*>/)?.[0] ?? '';
+assert.match(sourceTag, /\sdata-srcset="assets\/birthday\/xue-qiyu-birthday-poster\.webp"/);
+assert.match(sourceTag, /\stype="image\/webp"/);
+assert.doesNotMatch(sourceTag, /\ssrcset=/, 'birthday WebP should not load before Task 5 activates it');
+
+const imageTag = posterMatch[1].match(/<img\b[^>]*>/)?.[0] ?? '';
+assert.match(imageTag, /\sdata-src="assets\/birthday\/xue-qiyu-birthday-poster\.png"/);
+assert.match(imageTag, /\salt="三只海鸥在灯塔小岛上围着蛋糕庆祝生日"/);
+assert.match(imageTag, /\swidth="972"/);
+assert.match(imageTag, /\sheight="1619"/);
+assert.doesNotMatch(imageTag, /\ssrc=/, 'birthday PNG should not load before Task 5 activates it');
 
 for (const [id, label] of [
   ['birthday-dismiss-today', '今天不再显示'],
@@ -127,6 +136,16 @@ assert.doesNotMatch(
   css,
   /background(?:-image)?\s*:[^;]*xue-qiyu-birthday-poster\.png/,
   'birthday PNG fallback should not also be downloaded as a CSS background',
+);
+assert.doesNotMatch(
+  html,
+  /<source\b[^>]*\ssrcset="assets\/birthday\/xue-qiyu-birthday-poster\.webp"/,
+  'birthday poster should not appear in a source srcset initially',
+);
+assert.doesNotMatch(
+  html,
+  /<img\b[^>]*\ssrc="assets\/birthday\/xue-qiyu-birthday-poster\.png"/,
+  'birthday poster should not appear in an img src initially',
 );
 
 console.log('MVP static structure checks passed.');
