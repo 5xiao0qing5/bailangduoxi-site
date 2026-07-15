@@ -7,6 +7,9 @@ dist/
 *.log
 素材源文件/
 
+# Agent 视觉讨论草图、会话状态与隔离工作树
+.superpowers/
+.worktrees/
+
 # 打包/备份归档（如 主项目.zip），不进版本库
 *.zip
-
