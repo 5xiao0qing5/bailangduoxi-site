@@ -20,9 +20,11 @@ class FakeElement {
   constructor(attributes = {}) {
     this.attributes = new Map(Object.entries(attributes));
     this.hidden = true;
+    this.inert = false;
     this.listeners = new Map();
     this.textContent = '';
     this.focusCount = 0;
+    this.ownerDocument = null;
   }
 
   addEventListener(type, listener) {
@@ -32,13 +34,18 @@ class FakeElement {
   }
 
   dispatch(type, event = {}) {
+    const dispatchedEvent = createFakeEvent(type, event);
     for (const listener of this.listeners.get(type) ?? []) {
-      listener({ type, ...event });
+      listener(dispatchedEvent);
     }
+    return dispatchedEvent;
   }
 
   focus() {
     this.focusCount += 1;
+    if (this.ownerDocument) {
+      this.ownerDocument.activeElement = this;
+    }
   }
 
   getAttribute(name) {
@@ -53,6 +60,11 @@ class FakeElement {
     this.attributes.delete(name);
   }
 
+  removeEventListener(type, listener) {
+    const listeners = this.listeners.get(type) ?? [];
+    this.listeners.set(type, listeners.filter((item) => item !== listener));
+  }
+
   setAttribute(name, value) {
     this.attributes.set(name, String(value));
   }
@@ -64,6 +76,10 @@ class FakeDocument {
     this.activeElement = activeElement;
     this.body = { style: { overflow: 'clip' } };
     this.listeners = new Map();
+
+    for (const element of [...Object.values(elements), activeElement]) {
+      if (element) element.ownerDocument = this;
+    }
   }
 
   addEventListener(type, listener) {
@@ -73,9 +89,11 @@ class FakeDocument {
   }
 
   dispatch(type, event = {}) {
+    const dispatchedEvent = createFakeEvent(type, event);
     for (const listener of [...(this.listeners.get(type) ?? [])]) {
-      listener({ type, ...event });
+      listener(dispatchedEvent);
     }
+    return dispatchedEvent;
   }
 
   getElementById(id) {
@@ -83,6 +101,7 @@ class FakeDocument {
   }
 
   querySelector(selector) {
+    if (selector === '.island-scene') return this.elements.scene;
     if (selector === '#birthday-popup source[data-srcset]') {
       return this.elements.source.hasAttribute('data-srcset') ? this.elements.source : null;
     }
@@ -98,16 +117,29 @@ class FakeDocument {
   }
 }
 
-function createFixture({ dismissed = false, storageError = false } = {}) {
+function createFakeEvent(type, event) {
+  return {
+    type,
+    defaultPrevented: false,
+    preventDefault() {
+      this.defaultPrevented = true;
+    },
+    ...event,
+  };
+}
+
+function createFixture({ dismissed = false, sceneInert = false, storageError = false } = {}) {
   const previousFocus = new FakeElement();
   const elements = {
     'birthday-popup': new FakeElement(),
     'birthday-age': new FakeElement(),
     'birthday-dismiss-today': new FakeElement(),
     'birthday-close': new FakeElement(),
+    scene: new FakeElement(),
     source: new FakeElement({ 'data-srcset': 'poster.webp' }),
     image: new FakeElement({ 'data-src': 'poster.png' }),
   };
+  elements.scene.inert = sceneInert;
   const documentRef = new FakeDocument(elements, previousFocus);
   const writes = [];
   const storage = {
@@ -210,12 +242,26 @@ test('birthday initialization loads assets, sets the exact age, opens, focuses, 
   assert.equal(fixture.elements.image.getAttribute('src'), 'poster.png');
   assert.equal(fixture.elements['birthday-age'].textContent, '你已经 22 岁啦！');
   assert.equal(fixture.elements['birthday-popup'].hidden, false);
-  assert.equal(fixture.elements['birthday-close'].focusCount, 1);
+  assert.equal(fixture.documentRef.activeElement, fixture.elements['birthday-close']);
   assert.equal(fixture.documentRef.body.style.overflow, 'hidden');
+  assert.equal(fixture.elements.scene.inert, true);
 
   assert.equal(initializeBirthdayPopup(options), false);
   assert.equal(fixture.elements['birthday-close'].listeners.get('click').length, 1);
   assert.equal(fixture.documentRef.listeners.get('keydown').length, 1);
+});
+
+test('Tab and Shift+Tab cycle focus between the two modal buttons', () => {
+  const fixture = createFixture();
+  initializeBirthdayPopup({ now: new Date(2026, 6, 15), storage: fixture.storage, documentRef: fixture.documentRef });
+
+  const forwardTab = fixture.documentRef.dispatch('keydown', { key: 'Tab', shiftKey: false });
+  assert.equal(forwardTab.defaultPrevented, true);
+  assert.equal(fixture.documentRef.activeElement, fixture.elements['birthday-dismiss-today']);
+
+  const backwardTab = fixture.documentRef.dispatch('keydown', { key: 'Tab', shiftKey: true });
+  assert.equal(backwardTab.defaultPrevented, true);
+  assert.equal(fixture.documentRef.activeElement, fixture.elements['birthday-close']);
 });
 
 test('only-close closes without storage and restores scrolling and focus', () => {
@@ -233,8 +279,11 @@ test('only-close closes without storage and restores scrolling and focus', () =>
   assert.equal(fixture.elements['birthday-popup'].hidden, true);
   assert.deepEqual(fixture.writes, []);
   assert.equal(fixture.documentRef.body.style.overflow, 'clip');
-  assert.equal(fixture.previousFocus.focusCount, 1);
+  assert.equal(fixture.documentRef.activeElement, fixture.previousFocus);
+  assert.equal(fixture.elements.scene.inert, false);
   assert.equal(fixture.documentRef.listeners.get('keydown').length, 0);
+  assert.equal(fixture.elements['birthday-close'].listeners.get('click').length, 0);
+  assert.equal(fixture.elements['birthday-dismiss-today'].listeners.get('click').length, 0);
 });
 
 test('dismiss-today writes before closing and still closes when writing fails', () => {
@@ -243,17 +292,25 @@ test('dismiss-today writes before closing and still closes when writing fails', 
   successful.elements['birthday-dismiss-today'].dispatch('click');
   assert.deepEqual(successful.writes, [['birthday-popup-dismissed-date', '2026-07-15']]);
   assert.equal(successful.elements['birthday-popup'].hidden, true);
+  assert.equal(successful.documentRef.body.style.overflow, 'clip');
+  assert.equal(successful.documentRef.activeElement, successful.previousFocus);
+  assert.equal(successful.elements.scene.inert, false);
+  assert.equal(successful.elements['birthday-close'].listeners.get('click').length, 0);
+  assert.equal(successful.elements['birthday-dismiss-today'].listeners.get('click').length, 0);
 
   const blocked = createFixture({ storageError: true });
   initializeBirthdayPopup({ now: new Date(2026, 6, 15), storage: blocked.storage, documentRef: blocked.documentRef });
   assert.doesNotThrow(() => blocked.elements['birthday-dismiss-today'].dispatch('click'));
   assert.equal(blocked.elements['birthday-popup'].hidden, true);
   assert.equal(blocked.documentRef.body.style.overflow, 'clip');
-  assert.equal(blocked.previousFocus.focusCount, 1);
+  assert.equal(blocked.documentRef.activeElement, blocked.previousFocus);
+  assert.equal(blocked.elements.scene.inert, false);
+  assert.equal(blocked.elements['birthday-close'].listeners.get('click').length, 0);
+  assert.equal(blocked.elements['birthday-dismiss-today'].listeners.get('click').length, 0);
 });
 
 test('Escape closes without persistence and removes its listener', () => {
-  const fixture = createFixture();
+  const fixture = createFixture({ sceneInert: true });
   initializeBirthdayPopup({ now: new Date(2026, 6, 15), storage: fixture.storage, documentRef: fixture.documentRef });
 
   fixture.documentRef.dispatch('keydown', { key: 'Enter' });
@@ -262,8 +319,12 @@ test('Escape closes without persistence and removes its listener', () => {
 
   assert.equal(fixture.elements['birthday-popup'].hidden, true);
   assert.deepEqual(fixture.writes, []);
-  assert.equal(fixture.previousFocus.focusCount, 1);
+  assert.equal(fixture.documentRef.body.style.overflow, 'clip');
+  assert.equal(fixture.documentRef.activeElement, fixture.previousFocus);
+  assert.equal(fixture.elements.scene.inert, true, 'the scene should regain its previous inert state');
   assert.equal(fixture.documentRef.listeners.get('keydown').length, 0);
+  assert.equal(fixture.elements['birthday-close'].listeners.get('click').length, 0);
+  assert.equal(fixture.elements['birthday-dismiss-today'].listeners.get('click').length, 0);
 });
 
 test('timezone boundary remains based on Asia/Shanghai local date', () => {

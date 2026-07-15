@@ -79,6 +79,7 @@ export function initializeBirthdayPopup({
   const age = documentRef.getElementById('birthday-age');
   const dismissButton = documentRef.getElementById('birthday-dismiss-today');
   const closeButton = documentRef.getElementById('birthday-close');
+  const scene = documentRef.querySelector('.island-scene');
 
   if (!popup || !age || !dismissButton || !closeButton || initializedPopups.has(popup)) {
     return false;
@@ -87,11 +88,15 @@ export function initializeBirthdayPopup({
   initializedPopups.add(popup);
   const previousFocus = documentRef.activeElement;
   const previousOverflow = documentRef.body.style.overflow;
+  const previousSceneInert = scene?.inert ?? false;
 
   const closePopup = () => {
     popup.hidden = true;
     documentRef.body.style.overflow = previousOverflow;
+    if (scene) scene.inert = previousSceneInert;
     documentRef.removeEventListener('keydown', handleKeydown);
+    closeButton.removeEventListener('click', handleCloseClick);
+    dismissButton.removeEventListener('click', handleDismissClick);
 
     if (typeof previousFocus?.focus === 'function') {
       previousFocus.focus();
@@ -101,19 +106,34 @@ export function initializeBirthdayPopup({
   const handleKeydown = (event) => {
     if (event.key === 'Escape') {
       closePopup();
+      return;
+    }
+
+    if (event.key !== 'Tab') return;
+
+    if (!event.shiftKey && documentRef.activeElement === closeButton) {
+      event.preventDefault();
+      dismissButton.focus();
+    } else if (event.shiftKey && documentRef.activeElement === dismissButton) {
+      event.preventDefault();
+      closeButton.focus();
     }
   };
 
-  closeButton.addEventListener('click', closePopup);
-  dismissButton.addEventListener('click', () => {
+  const handleCloseClick = () => closePopup();
+  const handleDismissClick = () => {
     dismissForToday(storage, now);
     closePopup();
-  });
+  };
+
+  closeButton.addEventListener('click', handleCloseClick);
+  dismissButton.addEventListener('click', handleDismissClick);
   documentRef.addEventListener('keydown', handleKeydown);
 
   activateBirthdayAssets(documentRef);
   age.textContent = `你已经 ${getBirthdayAge(now)} 岁啦！`;
   popup.hidden = false;
+  if (scene) scene.inert = true;
   documentRef.body.style.overflow = 'hidden';
   closeButton.focus();
 
