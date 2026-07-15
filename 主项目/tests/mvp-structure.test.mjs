@@ -89,4 +89,44 @@ for (const analyticsToken of [
 
 assert.doesNotMatch(html, /assets\/og-cover\.png/, 'index.html should not reference a missing og-cover image');
 
+const popupMatch = html.match(
+  /<div\b(?=[^>]*\bclass="[^"]*\bbirthday-popup\b[^"]*")(?=[^>]*\bid="birthday-popup")(?=[^>]*\bhidden\b)[^>]*>([\s\S]*?)<\/div>\s*<script\b/,
+);
+assert.ok(popupMatch, 'index.html should include a root-level hidden birthday popup before scripts');
+
+const popupHtml = popupMatch[0];
+assert.match(
+  popupHtml,
+  /<div\b(?=[^>]*\bclass="[^"]*\bbirthday-ticket\b[^"]*")(?=[^>]*\brole="dialog")(?=[^>]*\baria-modal="true")(?=[^>]*\baria-labelledby="birthday-title")(?=[^>]*\baria-describedby="birthday-age")[^>]*>/,
+  'birthday ticket should expose dialog semantics and accessible labels',
+);
+assert.match(
+  popupHtml,
+  /<h2\b[^>]*\bid="birthday-title"[^>]*>\s*薛祺昱生日快乐\s*<\/h2>/,
+  'birthday popup should include the exact title',
+);
+assert.match(popupHtml, /\bid="birthday-age"/, 'birthday popup should include an age output');
+assert.match(
+  popupHtml,
+  /<picture>\s*<source\b(?=[^>]*\bsrcset="assets\/birthday\/xue-qiyu-birthday-poster\.webp")(?=[^>]*\btype="image\/webp")[^>]*>\s*<img\b(?=[^>]*\bsrc="assets\/birthday\/xue-qiyu-birthday-poster\.png")(?=[^>]*\balt="薛祺昱生日纪念海报")(?=[^>]*\bwidth="972")(?=[^>]*\bheight="1619")[^>]*>\s*<\/picture>/,
+  'birthday poster should prefer WebP and provide the sized PNG fallback',
+);
+
+for (const [id, label] of [
+  ['birthday-dismiss-today', '今天不再显示'],
+  ['birthday-close', '仅关闭'],
+]) {
+  assert.match(
+    popupHtml,
+    new RegExp(`<button\\b(?=[^>]*\\bid="${id}")(?=[^>]*\\btype="button")[^>]*>\\s*${label}\\s*<\\/button>`),
+    `birthday popup should include the ${label} button`,
+  );
+}
+
+assert.doesNotMatch(
+  css,
+  /background(?:-image)?\s*:[^;]*xue-qiyu-birthday-poster\.png/,
+  'birthday PNG fallback should not also be downloaded as a CSS background',
+);
+
 console.log('MVP static structure checks passed.');

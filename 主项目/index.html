@@ -167,6 +167,35 @@
       </div>
     </div>
 
+    <div class="birthday-popup" id="birthday-popup" hidden>
+      <div
+        class="birthday-ticket"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="birthday-title"
+        aria-describedby="birthday-age"
+      >
+        <h2 id="birthday-title">薛祺昱生日快乐</h2>
+        <p id="birthday-age">今天也要快乐地长大一岁。</p>
+        <picture>
+          <source
+            srcset="assets/birthday/xue-qiyu-birthday-poster.webp"
+            type="image/webp"
+          />
+          <img
+            src="assets/birthday/xue-qiyu-birthday-poster.png"
+            alt="薛祺昱生日纪念海报"
+            width="972"
+            height="1619"
+          />
+        </picture>
+        <div class="birthday-popup__actions">
+          <button id="birthday-dismiss-today" type="button">今天不再显示</button>
+          <button id="birthday-close" type="button">仅关闭</button>
+        </div>
+      </div>
+    </div>
+
     <script src="scripts/main.js"></script>
   </body>
 </html>

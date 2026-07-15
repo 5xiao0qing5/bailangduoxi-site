@@ -33,9 +33,36 @@ for (const token of [
   'justify-content: center',
   'overflow-x: visible',
   '@media (max-height: 760px) and (min-width: 821px)',
+  '.birthday-popup',
+  '.birthday-ticket',
+  '.birthday-popup[hidden]',
+  'max-height: calc(100svh',
+  'safe-area-inset-top',
+  'safe-area-inset-right',
+  'safe-area-inset-bottom',
+  'safe-area-inset-left',
+  'min-height: 44px',
+  'object-fit: contain',
 ]) {
   assert.match(combinedCss, new RegExp(token.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')), `combined CSS should include ${token}`);
 }
+
+assert.match(
+  combinedCss,
+  /\.birthday-popup\[hidden\]\s*\{[^}]*display:\s*none/s,
+  'hidden birthday popup should explicitly use display: none',
+);
+const reducedMotionCss = combinedCss.slice(combinedCss.indexOf('@media (prefers-reduced-motion: reduce)'));
+assert.match(
+  reducedMotionCss,
+  /\.birthday-popup\s*\{[^}]*animation:\s*none/s,
+  'reduced-motion styles should disable the birthday popup animation',
+);
+assert.match(
+  reducedMotionCss,
+  /\.birthday-popup\s+\.birthday-ticket\s*\{[^}]*animation:\s*none/s,
+  'reduced-motion styles should disable the birthday ticket animation',
+);
 
 for (const token of [
   'overflow-x: auto',

@@ -382,10 +382,54 @@
   .footer-dock a {
     width: 2.65rem;
   }
+
+  .birthday-popup {
+    padding:
+      max(0.65rem, env(safe-area-inset-top))
+      max(0.65rem, env(safe-area-inset-right))
+      max(0.65rem, env(safe-area-inset-bottom))
+      max(0.65rem, env(safe-area-inset-left));
+  }
+
+  .birthday-popup .birthday-ticket {
+    max-height: calc(100svh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 1.3rem);
+    padding: 0.8rem;
+  }
+
+  .birthday-popup #birthday-title {
+    max-width: 100%;
+    margin-top: -0.35rem;
+    font-size: clamp(1.55rem, 9vw, 2.15rem);
+    line-height: 1.12;
+  }
+
+  .birthday-popup #birthday-age {
+    margin: 0.65rem 0 0.7rem;
+    font-size: 0.92rem;
+  }
+
+  .birthday-popup .birthday-popup__actions {
+    flex-direction: column;
+    gap: 0.6rem;
+    margin-top: 0.75rem;
+  }
+
+  .birthday-popup button {
+    flex-basis: auto;
+    width: 100%;
+  }
 }
 
 /* 尊重系统的“减少动态效果”偏好，基本关停动画与过渡。 */
 @media (prefers-reduced-motion: reduce) {
+  .birthday-popup {
+    animation: none;
+  }
+
+  .birthday-popup .birthday-ticket {
+    animation: none;
+  }
+
   *,
   *::before,
   *::after {

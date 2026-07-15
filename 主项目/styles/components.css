@@ -12,3 +12,120 @@
   text-wrap: pretty;
 }
 
+.birthday-popup {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding:
+    max(1rem, env(safe-area-inset-top))
+    max(1rem, env(safe-area-inset-right))
+    max(1rem, env(safe-area-inset-bottom))
+    max(1rem, env(safe-area-inset-left));
+  overflow: auto;
+  background: rgba(54, 36, 24, 0.68);
+  animation: birthday-popup-fade 180ms ease-out both;
+}
+
+.birthday-popup[hidden] {
+  display: none;
+}
+
+.birthday-popup .birthday-ticket {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(34rem, 100%);
+  max-height: calc(100svh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 2rem);
+  padding: 1.25rem;
+  overflow-y: auto;
+  background: #fff7df;
+  border: 1px solid #6f432d;
+  border-radius: 0.45rem;
+  box-shadow: 0 1rem 2.5rem rgba(47, 28, 17, 0.3);
+  animation: birthday-ticket-arrive 220ms ease-out both;
+}
+
+.birthday-popup #birthday-title {
+  z-index: 1;
+  align-self: center;
+  max-width: calc(100% - 1rem);
+  margin: -0.75rem auto -0.35rem;
+  color: #fff4d7;
+  font-size: clamp(1.85rem, 5vw, 3rem);
+  line-height: 1.15;
+  text-align: center;
+  text-shadow:
+    -1px -1px 0 #d6753f,
+    1px -1px 0 #d6753f,
+    -1px 1px 0 #d6753f,
+    1px 1px 0 #d6753f,
+    0 0.18rem 0 #a74f2d,
+    0 0.3rem 0.55rem rgba(79, 42, 24, 0.25);
+  transform: rotate(-1.5deg);
+  text-wrap: balance;
+}
+
+.birthday-popup #birthday-age {
+  margin: 0.8rem 0 0.9rem;
+  color: #6f432d;
+  font-weight: 700;
+  text-align: center;
+}
+
+.birthday-popup picture {
+  display: block;
+  min-height: 0;
+}
+
+.birthday-popup picture img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+
+.birthday-popup .birthday-popup__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.birthday-popup button {
+  flex: 1 1 11rem;
+  min-height: 44px;
+  padding: 0.65rem 1rem;
+  color: #fffaf0;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  background: #9b5535;
+  border: 1px solid #6f432d;
+  border-radius: 0.35rem;
+  box-shadow: 0 0.16rem 0 #6f432d;
+}
+
+.birthday-popup button:hover {
+  background: #ad633e;
+}
+
+.birthday-popup button:active {
+  box-shadow: none;
+  transform: translateY(0.12rem);
+}
+
+@keyframes birthday-popup-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes birthday-ticket-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem) scale(0.985);
+  }
+}
+
