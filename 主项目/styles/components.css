@@ -98,17 +98,29 @@
   flex: 1 1 11rem;
   min-height: 44px;
   padding: 0.65rem 1rem;
-  color: #fffaf0;
   font: inherit;
   font-weight: 700;
   cursor: pointer;
-  background: #9b5535;
   border: 1px solid #6f432d;
   border-radius: 0.35rem;
   box-shadow: 0 0.16rem 0 #6f432d;
 }
 
-.birthday-popup .birthday-actions button:hover {
+.birthday-popup #birthday-dismiss-today {
+  color: #6f432d;
+  background: #fff4d9;
+}
+
+.birthday-popup #birthday-dismiss-today:hover {
+  background: #f3e2bd;
+}
+
+.birthday-popup #birthday-close {
+  color: #fffaf0;
+  background: #9b5535;
+}
+
+.birthday-popup #birthday-close:hover {
   background: #ad633e;
 }
 

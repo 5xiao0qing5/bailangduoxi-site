@@ -67,6 +67,42 @@ assertRule(combinedCss, '.birthday-popup .birthday-ticket', /max-height:\s*calc\
 assertRule(combinedCss, '.birthday-popup .birthday-ticket', /overflow(?:-y)?:\s*auto/, 'birthday ticket should remain scrollable');
 assertRule(combinedCss, '.birthday-popup .birthday-poster img', /object-fit:\s*contain/, 'birthday poster should not be cropped');
 assertRule(combinedCss, '.birthday-popup .birthday-actions button', /min-height:\s*44px/, 'birthday actions should be touch sized');
+assertRule(
+  combinedCss,
+  '.birthday-popup #birthday-dismiss-today',
+  /background:\s*#fff4d9/,
+  'dismiss-today should use a low-emphasis warm light background',
+);
+assertRule(
+  combinedCss,
+  '.birthday-popup #birthday-dismiss-today',
+  /color:\s*#6f432d/,
+  'dismiss-today should use dark brown text',
+);
+assertRule(
+  combinedCss,
+  '.birthday-popup #birthday-dismiss-today:hover',
+  /background:\s*#f3e2bd/,
+  'dismiss-today hover should remain light with a slightly deeper tint',
+);
+assertRule(
+  combinedCss,
+  '.birthday-popup #birthday-close',
+  /background:\s*#9b5535/,
+  'close should retain the solid brown primary background',
+);
+assertRule(
+  combinedCss,
+  '.birthday-popup #birthday-close',
+  /color:\s*#fffaf0/,
+  'close should retain light primary-button text',
+);
+assertRule(
+  combinedCss,
+  '.birthday-popup #birthday-close:hover',
+  /background:\s*#ad633e/,
+  'close hover should retain the stronger brown treatment',
+);
 
 for (const selector of [
   '.birthday-ticket',
@@ -76,6 +112,10 @@ for (const selector of [
   '.birthday-actions button',
   '.birthday-actions button:hover',
   '.birthday-actions button:active',
+  '#birthday-dismiss-today',
+  '#birthday-dismiss-today:hover',
+  '#birthday-close',
+  '#birthday-close:hover',
 ]) {
   assert.equal(
     getRuleBlocks(combinedCss, selector).length,
